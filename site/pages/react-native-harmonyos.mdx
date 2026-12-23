@@ -25,7 +25,7 @@ Not in the core repository. HarmonyOS NEXT no longer runs Android apps, so an ex
 
 - It is built on the React Native New Architecture (Fabric and TurboModules).
 - It renders React components as ArkUI components, the native UI framework of HarmonyOS.
-- Its npm packages follow React Native's version numbers. The `@react-native-oh/react-native-harmony` package publishes release lines such as 0.77 and 0.82 that match the React Native version they adapt.
+- Its npm packages follow React Native's version numbers. The `@react-native-oh/react-native-harmony` package publishes release lines such as 0.77, 0.82 and 0.86 that match the React Native version they adapt.
 
 At runtime `Platform.OS` is `'harmony'`, so app code can branch on it the same way it does for `'ios'` and `'android'`.
 
@@ -80,7 +80,7 @@ cresc bundle --platform harmony --name "1.0.1" --description "Fix home screen" -
 
 iOS, Android and HarmonyOS are separate apps in Cresc, each with its own app key, native versions and OTA versions. You publish per platform, so a fix can go to all three in the same CI run. See [OTA updates in CI/CD](/react-native-ota-ci-cd) for the pipeline.
 
-The minimum compatible SDK of `pushy.har` is `5.0.0(12)` (API 12). The HarmonyOS example in the SDK repository, [harmony_use_pushy](https://github.com/reactnativecn/react-native-update/tree/master/Example/harmony_use_pushy), uses React Native 0.82.1.
+The minimum compatible SDK of `pushy.har` is `5.0.0(12)` (API 12). The HarmonyOS example in the SDK repository, [harmony_use_pushy](https://github.com/reactnativecn/react-native-update/tree/master/Example/harmony_use_pushy), is verified with React Native 0.86.3 and RNOH 0.86.2. The RNOH 0.86.x source package needs the HarmonyOS API 26 SDK to compile; the prebuilt `react_native_openharmony_release2.har` builds with API 24 and ships `arm64-v8a` C++ libraries only. See the [setup guide](/docs/harmony#include-the-rnoh-c-code) for both CMake setups.
 
 ## What about CodePush and Expo Updates?
 

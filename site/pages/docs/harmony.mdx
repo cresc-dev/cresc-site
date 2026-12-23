@@ -25,7 +25,7 @@ An RNOH project has two halves:
 - **JavaScript side**: the npm packages `@react-native-oh/react-native-harmony` and `@react-native-oh/react-native-harmony-cli`, which provides `react-native bundle-harmony`.
 - **Native side**: the HarmonyOS project in `harmony/`, which depends on the ohpm package `@rnoh/react-native-openharmony`. Its `RNApp` component decides where to load the JS bundle from through a `jsBundleProvider`.
 
-At runtime `Platform.OS` is `'harmony'`, so most app code is shared with iOS and Android. The HarmonyOS example in the SDK repository, [harmony_use_pushy](https://github.com/reactnativecn/react-native-update/tree/master/Example/harmony_use_pushy), uses React Native 0.82.1 and RNOH 0.82.33.
+At runtime `Platform.OS` is `'harmony'`, so most app code is shared with iOS and Android. The HarmonyOS example in the SDK repository, [harmony_use_pushy](https://github.com/reactnativecn/react-native-update/tree/master/Example/harmony_use_pushy), is verified with React Native 0.86.3 and RNOH 0.86.2.
 
 ### Why OTA matters even more on HarmonyOS
 
@@ -51,6 +51,42 @@ Don't mix package managers (npm, yarn, pnpm) or their lock files. Any change und
 ## Native setup
 
 <Steps>
+
+### Include the RNOH C++ code
+
+RNOH ships as a source package and as a prebuilt package, and `harmony/entry/src/main/cpp/CMakeLists.txt` includes them differently. Use the one that matches your project, before `add_library(rnoh_app ...)`. If your project already builds, leave this part as it is.
+
+**Source package**: compiles the RNOH C++ code from source.
+
+```cmake
+set(RNOH_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../oh_modules/@rnoh/react-native-openharmony/src/main/cpp")
+add_subdirectory("${RNOH_CPP_DIR}" ./rn)
+```
+
+**Prebuilt package** `react_native_openharmony_release2.har`: ships inside the npm package `@react-native-oh/react-native-harmony` with both C++ and ArkTS already compiled. It contains only headers and `.so` files, so `add_subdirectory` doesn't work.
+
+```cmake
+set(RNOH_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../oh_modules/@rnoh/react-native-openharmony/include")
+include("${RNOH_CPP_DIR}/react-native-harmony.cmake")
+```
+
+With the prebuilt package, also point the `@rnoh/react-native-openharmony` dependency at it:
+
+```json5
+// harmony/entry/oh-package.json5
+"dependencies": {
+  "@rnoh/react-native-openharmony": "file:../../node_modules/@react-native-oh/react-native-harmony/react_native_openharmony_release2.har",
+}
+
+// harmony/oh-package.json5
+"overrides": {
+  "@rnoh/react-native-openharmony": "file:../node_modules/@react-native-oh/react-native-harmony/react_native_openharmony_release2.har",
+}
+```
+
+:::warning
+The RNOH 0.86.x source package needs the HarmonyOS API 26 SDK to compile. The prebuilt `release2` package builds with API 24, but its C++ libraries are `arm64-v8a` only.
+:::
 
 ### Compile the C++ glue code
 
@@ -124,14 +160,14 @@ At build time the plugin writes the build timestamp `pushy_build_time` and the `
 
 ### Register the ArkTS package
 
-`harmony/entry/src/main/ets/RNPackagesFactory.ts`:
+`harmony/entry/src/main/ets/RNPackagesFactory.ets`:
 
 ```ts
 import type {
   RNPackageContext,
   RNPackage,
-} from "@rnoh/react-native-openharmony/ts";
-import { PushyPackage } from "pushy/ts";
+} from "@rnoh/react-native-openharmony";
+import { PushyPackage } from "pushy";
 
 export function createRNPackages(ctx: RNPackageContext): RNPackage[] {
   return [new PushyPackage(ctx)];
@@ -140,13 +176,15 @@ export function createRNPackages(ctx: RNPackageContext): RNPackage[] {
 
 If you already have other packages, append `new PushyPackage(ctx)`.
 
+The old form (`RNPackagesFactory.ts` with `import { PushyPackage } from "pushy/ts"`) still works but is deprecated. To migrate, rename the file to `.ets` and change both imports as shown above; don't keep a `.ts` and an `.ets` file with the same name. Importing `PushyPackage` from `pushy` requires `react-native-update` 10.39.0 or later.
+
 ### Load the bundle through Cresc
 
 In `harmony/entry/src/main/ets/pages/Index.ets`, add `PushyFileJSBundleProvider` to the `AnyJSBundleProvider` list, **before** the `ResourceJSBundleProvider` for the built-in bundle:
 
 ```ts
 // Don't forget this import
-import { PushyFileJSBundleProvider } from 'pushy/src/main/ets/PushyFileJSBundleProvider';
+import { PushyFileJSBundleProvider } from 'pushy';
 
 // ... other RNApp options
 jsBundleProvider: new TraceJSBundleProviderDecorator(
@@ -161,6 +199,23 @@ jsBundleProvider: new TraceJSBundleProviderDecorator(
 ```
 
 `AnyJSBundleProvider` tries providers in order: when an OTA update is active, `PushyFileJSBundleProvider` loads it; otherwise the built-in `bundle.harmony.js` loads. A missing or misplaced provider is the most common reason an update "rolls back after restart": the downloaded update is simply never loaded.
+
+:::warning Keep the architecture flags on RNOH 0.72
+`enableCAPIArchitecture`, `enableNDKTextMeasuring`, `arkTsComponentNames` and `ENABLE_RN_INSTANCE_CLEAN_UP` only stopped having an effect in RNOH 0.77, where you can remove them. RNOH 0.72 still reads them, so keep them in `RNApp`:
+
+```ts
+rnInstanceConfig: {
+  createRNPackages,
+  enableNDKTextMeasuring: true,
+  enableBackgroundExecutor: false,
+  enableCAPIArchitecture: true, // defaults to false; without it RNOH falls back to the ArkTS architecture
+  arkTsComponentNames: [], // required
+},
+onSetUp: (rnInstance) => {
+  rnInstance.enableFeatureFlag('ENABLE_RN_INSTANCE_CLEAN_UP')
+},
+```
+:::
 
 Keep the built-in bundle named `bundle.harmony.js`. The CLI bundles to that name, and uploading the native package and generating diffs both look for it.
 
