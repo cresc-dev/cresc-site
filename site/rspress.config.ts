@@ -44,7 +44,7 @@ export default defineConfig({
           text: 'Getting Started',
           items: [
             { text: 'Introduction', link: '/docs/intro' },
-            { text: 'AI Skills', link: '/docs/skills' },
+            { text: 'Set Up with AI', link: '/docs/skills' },
             { text: 'Installation', link: '/docs/getting-started' },
             { text: 'Integration', link: '/docs/integration' },
             { text: 'HarmonyOS', link: '/docs/harmony' },

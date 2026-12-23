@@ -1,72 +1,68 @@
 ---
 order: 1
-title: Install & Use Skills
-seoTitle: "AI Agent Skill for React Native OTA Setup - Cresc"
-description: "Install the react-native-update AI Skill so Claude Code, Cursor or Codex can integrate Cresc OTA updates into your existing React Native project automatically."
+title: Set Up React Native OTA Updates with AI
+seoTitle: "Set Up React Native OTA Updates with AI - Cresc"
+description: "Copy one prompt into Claude Code, Cursor or Codex to add Cresc OTA updates to a React Native or Expo project from the current docs, then review the changes."
 type: Quick Start
 ---
 
-import StarRepo from '../../components/StarRepo';
+Claude Code, Cursor, Codex and similar tools can make most of the changes needed to add Cresc to an existing app. Give your tool the prompt below: it reads the current docs on this site and adapts them to your project. There is nothing to install first.
 
-For first-time Cresc integration, the recommended path is to install the `react-native-update` Skill and let your AI coding tool adapt the integration to your existing project. Fall back to the manual docs only when your app has unusual native structure, strict review requirements, or edge cases the generated changes do not cover well.
+## How to use it
 
-## Skill Information
+1. Open the root of your React Native or Expo project in your AI coding tool.
+2. Paste in the prompt below.
+3. Check the changes against the [review checklist](#review-checklist), then test a Release build.
 
-- Skill Name: `react-native-update`
-- Source Repo: `reactnativecn/react-native-update-skill`
+## Integration prompt
 
-## Recommended workflow
+```text
+Add Cresc OTA updates (npm package react-native-update) to this React Native project.
 
-1. Install the `react-native-update` Skill.
-2. Open your React Native or Expo app root directory inside the AI tool.
-3. Ask AI to integrate Cresc into the current project structure.
-4. Use [Installation & Config](/docs/getting-started) and [Code Integration](/docs/integration) as your review checklist.
+Read these docs first and follow them instead of writing the API from memory:
+- Installation: https://cresc.dev/docs/getting-started.md
+- Code integration: https://cresc.dev/docs/integration.md
+- Publishing: https://cresc.dev/docs/publish.md
+If the project targets HarmonyOS, also read:
+- https://cresc.dev/docs/harmony.md
+If you cannot read the docs, tell me. Do not guess.
 
-## Installation
+Requirements:
+1. Check the React Native / Expo version, package manager, target platforms and native entry files, then list the files you will change.
+2. Make the smallest changes that work. Keep the existing navigation, state management and folder structure.
+3. Use the cresc command and the Cresc client. Do not mix in the pushy command or the Pushy client.
+4. Create one Cresc client outside any component and mount one UpdateProvider for the whole app. Do not call useUpdate() in the component that renders UpdateProvider.
+5. Load the OTA bundle in Release builds only and keep the Debug behavior. In iOS templates for React Native 0.88 and later, bundleURL() is in SceneDelegate, not AppDelegate.
+6. If expo-updates or react-native-code-push is installed, explain the conflict and how you would remove it, then wait for my approval.
+7. I will log in, create the app, upload native builds and publish updates myself. Give me the commands and do not ask for my password.
 
-```bash
-npx skills add reactnativecn/react-native-update-skill --skill react-native-update -a '*'
+When you finish, list the files you changed, which changes need a new native build, the commands I should run next, and anything you could not verify.
 ```
 
-## Update Skill
+## Prompts for later work
+
+- **Custom update UI**: "Read https://cresc.dev/docs/integration.md and https://cresc.dev/docs/api.md. Turn off the default alerts and build an update screen with download progress using `useUpdate()`."
+- **Updates not applying**: "Read https://cresc.dev/docs/integration.md and https://cresc.dev/docs/publish.md. Find out why this app does not apply OTA updates in a Release build. Explain the cause before changing code."
+
+To let AI check live release status, rollout percentage, or why a device did not get an update, use the [MCP server](/docs/mcp).
+
+## Review checklist
+
+- `update.json` has an `appKey` for each target platform and is committed. `.update` holds login data and must not be committed.
+- The iOS Release branch returns `RCTPushy.bundleURL()`, and Android uses `UpdateContext.getBundleUrl(...)`.
+- The app has one `Cresc` client and one `UpdateProvider`.
+- An Expo project does not also have `expo-updates` installed.
+- After native changes, you rebuilt the app and uploaded the build you distribute as the native baseline.
+- You checked for, downloaded and switched to an update in a Release build. Debug mode cannot verify that an update is applied.
+
+## When to use the manual docs
+
+If your app is brownfield, a monorepo or heavily customized, or its native build is already failing, follow [Installation](/docs/getting-started) and [Code Integration](/docs/integration) step by step.
+
+## If you installed the react-native-update Skill
+
+The `react-native-update` Skill is no longer maintained and will not follow new SDK releases. Remove it and use the prompt above:
 
 ```bash
-npx skills check
-npx skills update
+npx skills remove react-native-update
 ```
-
-## Prompts you can give to AI
-
-Following installation, you can assign requests directly to AI assistants, generating outcomes like:
-
-- "Integrate `react-native-update` inside my Expo project."
-- "Execute integration remodeling over the class component root node."
-- "Keep my current navigation structure and wrap the app with `UpdateProvider`."
-- "Configure a controlled whitelist staged rollout mechanism."
-- "Diagnose why 'OTA updates aren't deploying correctly' issues."
-
-## What the Skill can help automate
-
-- RN CLI / Expo Integration flows
-- Checking `update.json` and `appKey` configuration parameters
-- Essential iOS / Android native intervention warnings
-- Polling update strategy recommendations (`checkStrategy` / `updateStrategy`)
-- Diagnostics tackling familiar conflicts (like `expo-updates`)
-- Examples combining class instances manipulating user whitelists
-
-## When to switch back to the manual docs
-
-- Your app is brownfield, monorepo-based, or heavily customized at the native layer.
-- Auto-linking or native compilation is already failing and needs isolated debugging.
-- Your team wants to compare generated edits against the manual baseline step by step.
-
-## Relevant Links
-
-- ClawHub Page (Optional):
-  <a href="https://clawhub.ai/skills/react-native-update" target="_blank">
-    https://clawhub.ai/skills/react-native-update
-  </a>
-
-<StarRepo repo="reactnativecn/react-native-update-skill">
-  The Skill is open source, and issues and pull requests are welcome. If it works well for you, consider leaving a star.
-</StarRepo>

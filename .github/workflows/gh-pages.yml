@@ -48,7 +48,7 @@ jobs:
         with:
           path: ./out
           # Without this the artifact drops dot-directories, so nothing under
-          # /.well-known/ (agent skills, API catalog, MCP server card) is served.
+          # /.well-known/ (API catalog, MCP server card) is served.
           include-hidden-files: true
 
   deploy:

@@ -124,7 +124,6 @@ sections.push(
     '',
     `- [Full Documentation & Guides Bundle](${BASE_URL}/llms-full.txt): Single-file Markdown export of all Cresc documentation and technical guides.`,
     `- [MCP Documentation Search Index](${BASE_URL}/mcp-docs-index.json): Section-indexed JSON corpus served by the Cresc MCP server.`,
-    `- [Agent Skills Manifest](${BASE_URL}/.well-known/agent-skills/index.json): Installable react-native-update AI integration skill archive.`,
     `- [MCP Server Card](${BASE_URL}/.well-known/mcp/server-card.json): Streamable HTTP MCP endpoint (${BASE_URL.replace('cresc.dev', 'api.cresc.dev')}/mcp) for read-only release diagnostics.`,
   ].join('\n'),
 );

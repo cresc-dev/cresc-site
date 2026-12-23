@@ -148,7 +148,7 @@ function Banner(_props: BannerProps) {
               <span className="relative flex w-2 h-2">
                 <span className="cresc-live-dot absolute inline-flex h-full w-full rounded-full bg-emerald-400" />
               </span>
-              <span>Official Skill Live · One-Prompt Setup with AI</span>
+              <span>One-Prompt Setup with AI</span>
               <span className="text-amber-300 group-hover:translate-x-0.5 transition-transform duration-300">
                 →
               </span>
@@ -188,7 +188,7 @@ function Banner(_props: BannerProps) {
                 type="button"
                 className="w-full sm:w-auto px-8 py-[15px] rounded-full text-base font-bold text-[#1c1917] bg-white hover:bg-stone-100 shadow-[0_8px_32px_rgba(255,255,255,0.18)] hover:shadow-[0_12px_44px_rgba(255,255,255,0.28)] hover:-translate-y-0.5 transition-all duration-300"
               >
-                Install AI Skill
+                Set Up with AI
               </button>
             </a>
             <a href="/docs/getting-started" className="w-full sm:w-auto">
