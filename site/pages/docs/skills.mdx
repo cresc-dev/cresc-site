@@ -12,7 +12,7 @@ Claude Code, Cursor, Codex and similar tools can make most of the changes needed
 
 1. Open the root of your React Native or Expo project in your AI coding tool.
 2. Paste in the prompt below.
-3. Check the changes against the [review checklist](#review-checklist), then test a Release build.
+3. Review the changes your tool lists, then test an update in a Release build. Debug mode cannot verify that an update is applied.
 
 ## Integration prompt
 
@@ -41,19 +41,31 @@ When you finish, list the files you changed, which changes need a new native bui
 
 ## Prompts for later work
 
-- **Custom update UI**: "Read https://cresc.dev/docs/integration.md and https://cresc.dev/docs/api.md. Turn off the default alerts and build an update screen with download progress using `useUpdate()`."
-- **Updates not applying**: "Read https://cresc.dev/docs/integration.md and https://cresc.dev/docs/publish.md. Find out why this app does not apply OTA updates in a Release build. Explain the cause before changing code."
+Once Cresc is set up, copy whichever of these you need.
+
+### Custom update UI
+
+```text
+Read these docs first:
+- https://cresc.dev/docs/integration.md
+- https://cresc.dev/docs/api.md
+
+Turn off the default alerts and build an update screen with download progress using useUpdate().
+```
+
+### Updates not applying
+
+```text
+Read these docs first:
+- https://cresc.dev/docs/integration.md
+- https://cresc.dev/docs/publish.md
+
+Find out why this app does not apply OTA updates in a Release build. Explain the cause before changing code.
+```
+
+### Check live status
 
 To let AI check live release status, rollout percentage, or why a device did not get an update, use the [MCP server](/docs/mcp).
-
-## Review checklist
-
-- `update.json` has an `appKey` for each target platform and is committed. `.update` holds login data and must not be committed.
-- The iOS Release branch returns `RCTPushy.bundleURL()`, and Android uses `UpdateContext.getBundleUrl(...)`.
-- The app has one `Cresc` client and one `UpdateProvider`.
-- An Expo project does not also have `expo-updates` installed.
-- After native changes, you rebuilt the app and uploaded the build you distribute as the native baseline.
-- You checked for, downloaded and switched to an update in a Release build. Debug mode cannot verify that an update is applied.
 
 ## When to use the manual docs
 
@@ -61,7 +73,7 @@ If your app is brownfield, a monorepo or heavily customized, or its native build
 
 ## If you installed the react-native-update Skill
 
-The `react-native-update` Skill is no longer maintained and will not follow new SDK releases. Remove it and use the prompt above:
+The `react-native-update` Skill is no longer maintained and will not follow new SDK releases, so keeping it may lead your AI tool to outdated instructions. Remove it with the command below. When you want AI help, copy the [integration prompt](#integration-prompt) or one of the [prompts for later work](#prompts-for-later-work) from this page instead. No Skill is needed.
 
 ```bash
 npx skills remove react-native-update
