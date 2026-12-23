@@ -6,7 +6,7 @@ description: "Release history of react-native-update, the Cresc React Native OTA
 
 # Changelog
 
-Notable releases of the Cresc client SDK ([`react-native-update`](https://github.com/reactnativecn/react-native-update/releases)) and CLI ([`react-native-update-cli`](https://github.com/reactnativecn/react-native-update-cli/releases)). Full notes for every version, including fixes not listed here, are on GitHub Releases.
+Notable releases of the Cresc client SDK ([`react-native-update`](https://github.com/reactnativecn/react-native-update/releases)) and CLI ([`react-native-update-cli`](https://www.npmjs.com/package/react-native-update-cli)). Full notes for every SDK version, including fixes not listed here, are on GitHub Releases.
 
 :::tip Upgrading the SDK
 The SDK contains native code. After upgrading `react-native-update`, rebuild your app (run `pod install` on iOS) and [upload the new native package](/docs/publish#publishing-native-baseline-version) before publishing OTA updates against it.

@@ -29,7 +29,7 @@ import Footer from "../components/Footer";
 | Topic | hot-updater | Cresc |
 | --- | --- | --- |
 | Hosting model | Self-hosted only: the CLI provisions storage, database and edge functions in your cloud account | Hosted service with global CDN included; self-hosted deployment available on a custom-priced plan |
-| License | MIT (server and console add an attribution clause when offered as a service to others) | SDK MIT, CLI BSD-3-Clause; backend licensed for self-hosting on request |
+| License | MIT (server and console add an attribution clause when offered as a service to others) | SDK MIT; CLI free to use, closed source; backend licensed for self-hosting on request |
 | Price | Free software; you pay your cloud provider for storage, compute and egress | Free plan, then flat tiers from $19/mo; no overage bills |
 | Diff updates | bsdiff for changed Hermes bundles (on by default); other changed files download in full | Hermes bytecode-aware diff: 3.4 KB for a one-line fix where plain bsdiff needs 93.7 KB ([benchmark](https://github.com/sunnylqm/hbc-diff-benchmark)) |
 | Automatic rollback | Yes, for crashes before the first render | Yes, an update that crashes on launch rolls back automatically |
@@ -75,7 +75,7 @@ Yes, both diff. hot-updater uses bsdiff for changed Hermes bundles. Cresc applie
 
 ### Can I self-host Cresc?
 
-Yes. Self-hosted deployment is offered on a separately negotiated plan for teams with compliance or data-residency requirements; contact hi@cresc.dev. The standard plans are hosted with CDN delivery included, and the client SDK (MIT) and CLI (BSD-3-Clause) are open source either way.
+Yes. Self-hosted deployment is offered on a separately negotiated plan for teams with compliance or data-residency requirements; contact hi@cresc.dev. The standard plans are hosted with CDN delivery included, and the client SDK is open source (MIT) either way.
 
 ### Does Cresc support HarmonyOS?
 

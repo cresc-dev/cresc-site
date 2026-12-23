@@ -16,7 +16,6 @@ const organization = {
   sameAs: [
     "https://github.com/cresc-dev",
     "https://github.com/reactnativecn/react-native-update",
-    "https://github.com/reactnativecn/react-native-update-cli",
     "https://www.npmjs.com/package/react-native-update",
     "https://www.npmjs.com/package/react-native-update-cli",
   ],
